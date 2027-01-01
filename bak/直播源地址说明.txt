@@ -1,0 +1,28 @@
+直播源地址一，失效直播源 fanmingming的gihub是经典的IPTV直播地址，但貌似数据不更新了？github访问经常受阻或限制，可以增加https://gh-proxy.org 或https://gh-proxy.com/或https://ghproxy.net/镜像。
+https://github.com/fanmingming/live/blob/main/tv/m3u/ipv6.m3u
+https://gh-proxy.com/raw.githubusercontent.com/fanmingming/live/main/tv/m3u/ipv6.m3u
+https://gh-proxy.org/raw.githubusercontent.com/fanmingming/live/main/tv/m3u/ipv6.m3u
+
+地址二，稳定上游源 * * * * * 
+https://raw.githubusercontent.com/shocklele/Collect-IPTV/refs/heads/main/best_sorted.m3u
+https://cdn.jsdelivr.net/gh/shocklele/Collect-IPTV@main/best_sorted.m3u
+https://gh-proxy.org/https://raw.githubusercontent.com/shocklele/Collect-IPTV/refs/heads/main/best_sorted.m3u
+https://ghproxy.net/https://raw.githubusercontent.com/shocklele/Collect-IPTV/refs/heads/main/best_sorted.m3u
+
+地址三，稳定上游源  饭太硬直播源 www.饭太硬.cc/tv 内置的直播源 * * * * * 
+* *  Supprise        http://gh-proxy.org/raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt
+虎牙一起看    https://sub.ottiptv.cc/huyayqk.m3u
+斗鱼一起看    https://sub.ottiptv.cc/douyuyqk.m3u
+YY轮播          https://sub.ottiptv.cc/yylunbo.m3u	
+
+地址四，APTV的官方直播源  饭太硬也内置了该地址。* * * * * 
+           但里面的地址不是直链地址，需要workbuddy解析真实地址
+Kimentanm   https://ghproxy.net/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u
+
+地址五，稳定上游源，但没有前面的好。
+            https://live.zbds.top/给出了一个IPTV直播地址源地址，如下。但也只有部分地址可用，大部分失效。
+https://gh-proxy.com/raw.githubusercontent.com/vbskycn/iptv/refs/heads/master/tv/iptv4.txt
+https://gh-proxy.org/raw.githubusercontent.com/vbskycn/iptv/refs/heads/master/tv/iptv4.txt
+https://github.com/vbskycn/iptv/tree/master/tv/iptv4.txt
+https://github.com/vbskycn/iptv/tree/master/tv/iptv4.m3u
+https://live.zbds.top/tv/iptv4.txt
