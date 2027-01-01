@@ -1,0 +1,20 @@
+重新决策：1，仍需要用3个直播源，Supprise直播源一，其中
+https://gh-proxy.org/raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt
+https://ghproxy.net/https://raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt
+https://cdn.jsdelivr.net/gh/Supprise0901/TVBox_live@main/live.txt
+https://raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt
+自动补齐 2 条：gh-proxy.org / gh-proxy.com + https://raw.githubusercontent.com/...
+直播源二， Kimentanm（5 个入口）
+https://ghproxy.net/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u
+https://gh-proxy.org/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u
+https://gh-proxy.com/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u
+https://cdn.jsdelivr.net/gh/Kimentanm/aptv@master/m3u/iptv.m3u
+https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u
+直播源三，kakaxi-1直播源，
+https://gh-proxy.org/raw.githubusercontent.com/kakaxi-1/IPTV/main/iptv.txt，
+https://cdn.jsdelivr.net/gh/kakaxi-1/IPTV@main/iptv.txt   其余镜像地址需要自动补齐
+2，.频道名套用IPTV_LXQ 归一规则，但CCTV16不再用CCTV16-4K，直接用CCTV16，但所有频道这样排序，首先是央视频道，按以下顺序排序CCTV1-CCTV5，CCTV5+,CCTV6-CCTV17,CCTV4K,CCTV8K，然后是所有卫视频道，最后其他频道。
+3，关于”输出 M3U 是否在 #EXTINF 保留 http-user-agent="AptvPlayer-UA" 属性“，采纳”保留属性“建议。
+4、需要执行测速，剔除所有标清频道，剔除所有访问速度高于3s的慢速频道，宁缺毋滥。在生成最终数据前，建议记住每个地址的测速，以便后续对每个频道的所有地址按访问速度排序。排序时特别注意，速度快的在前，速度慢的在后，并且直播源三的地址在前，直播源一和二的在后，例如对于CCTV1，直播源三中的CCTV1的全部地址入口首先单独排序，并放在最前面，然后，直播源一和直播源二的CCTV1的全部地址入口合并排序，整体放在直播源三的地址后面。其他频道同此规则
+5、运行方式：显示控制台日志+ 按任意键退出
+6、交付形式建议 zip（内含 Kimentanm_iptv.exe + 简短使用说明.txt）
