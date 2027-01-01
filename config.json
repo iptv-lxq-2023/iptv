@@ -1,0 +1,55 @@
+{
+  "output": {
+    "m3u": "IPTV_LXQ.m3u",
+    "txt": "IPTV_lxq.txt"
+  },
+  "fetch_timeout_sec": 20,
+  "speedtest": {
+    "timeout_sec": 5.0,
+    "connect_timeout_sec": 2.0,
+    "sample_bytes": 262144,
+    "min_speed_mbps": 0.5,
+    "max_redirects": 5,
+    "max_workers": 48,
+    "exclude_sd": true
+  },
+  "mirror_prefixes": [
+    "https://gh-proxy.org/",
+    "https://gh-proxy.com/",
+    "https://ghproxy.net/"
+  ],
+  "sources": [
+    {
+      "name": "shocklele",
+      "type": "m3u",
+      "urls": [
+        "https://cdn.jsdelivr.net/gh/shocklele/Collect-IPTV@main/best_sorted.m3u",
+        "https://gh-proxy.org/https://raw.githubusercontent.com/shocklele/Collect-IPTV/refs/heads/main/best_sorted.m3u",
+        "https://ghproxy.net/https://raw.githubusercontent.com/shocklele/Collect-IPTV/refs/heads/main/best_sorted.m3u",
+        "https://raw.githubusercontent.com/shocklele/Collect-IPTV/refs/heads/main/best_sorted.m3u"
+      ]
+    },
+    {
+      "name": "Supprise",
+      "type": "txt",
+      "urls": [
+        "https://gh-proxy.org/raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt",
+        "https://ghproxy.net/https://raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt",
+        "https://cdn.jsdelivr.net/gh/Supprise0901/TVBox_live@main/live.txt",
+        "http://gh-proxy.org/raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt",
+        "https://raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt"
+      ]
+    },
+    {
+      "name": "Kimentanm",
+      "type": "aptv",
+      "expand": true,
+      "urls": [
+        "https://ghproxy.net/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
+        "https://gh-proxy.org/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
+        "https://gh-proxy.com/https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
+        "https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u"
+      ]
+    }
+  ]
+}
