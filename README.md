@@ -111,7 +111,7 @@ https://ghproxy.net/https://raw.githubusercontent.com/iptv-lxq-2023/iptv/main/IP
   
      - 增减源后注意人工同步更新上方[节目源](#-节目源)表格。
 
-  **四个必须知道的边界**
+  **特别注意**
 
   **1、任一源全部镜像拉取失败 → 整轮中止**。sources.py:73 的 fetch_fastest() 全部失败会抛 RuntimeError，不会跳过该源。新增源务必写对地址、配足镜像；不确定可用性时先本地验证。
 
