@@ -111,15 +111,15 @@ https://ghproxy.net/https://raw.githubusercontent.com/iptv-lxq-2023/iptv/main/IP
   
      - 增减源后同步更新上方[节目源](#-节目源)表格。
 
-**四个必须知道的边界**
+  **四个必须知道的边界**
 
-**1、任一源全部镜像拉取失败 → 整轮中止**。sources.py:73 的 fetch_fastest() 全部失败会抛 RuntimeError，不会跳过该源。新增源务必写对地址、配足镜像；不确定可用性时先本地验证。
+  **1、任一源全部镜像拉取失败 → 整轮中止**。sources.py:73 的 fetch_fastest() 全部失败会抛 RuntimeError，不会跳过该源。新增源务必写对地址、配足镜像；不确定可用性时先本地验证。
 
-**2、非 GitHub raw 地址不自动补镜像**。`sources.py`的 auto_mirrors() 函数只匹配含 githubusercontent.com 的 URL；其他地址原样使用，需自己填可直连的地址。
+  **2、非 GitHub raw 地址不自动补镜像**。`sources.py`的 auto_mirrors() 函数只匹配含 githubusercontent.com 的 URL；其他地址原样使用，需自己填可直连的地址。
 
-**3、只有一处静态文字不同步**：main.py:44 写出的 M3U 头注释 # Source-Priority: kakaxi-1 > (Supprise, Kimentanm, shocklele); speed desc within group 是固定字符串，增删源后这行文字仍显示旧源名。纯注释，不影响排序和输出，按「零改动」原则未动。
+  **3、只有一处静态文字不同步**：main.py:44 写出的 M3U 头注释 # Source-Priority: kakaxi-1 > (Supprise, Kimentanm, shocklele); speed desc within group 是固定字符串，增删源后这行文字仍显示旧源名。纯注释，不影响排序和输出，按「零改动」原则未动。
 
-最终同频道的各个节目源地址，优先级与排序逻辑不变：先 priority 升序（kakaxi-1 等 priority=0 置顶），同组内按 -speed_mbps → elapsed 排，最后按 final_url 去重、剔标清、5s / 0.5Mbps 门限全部照旧
+  最终同频道的各个节目源地址，优先级与排序逻辑不变：先 priority 升序（kakaxi-1 等 priority=0 置顶），同组内按 -speed_mbps → elapsed 排，最后按 final_url 去重、剔标清、5s / 0.5Mbps 门限全部照旧
 
 - **调整更新时间间隔**：编辑 `.github/workflows/update.yml` 的 `schedule`：
 
