@@ -107,6 +107,7 @@ https://ghproxy.net/https://raw.githubusercontent.com/iptv-lxq-2023/iptv/main/IP
   | `expand` | 否 | 仅 APTV 中转链需要（`"expand": true`），普通直链不要加 |
 
   **增删**：直接增删掉对应 `{...}` 对象即可，注意 JSON 数组最后一个对象后不能留逗号，且不要删到空数组。
+  
             每个源是一个完整 JSON 对象，放在 `"sources": [ ... ]` 内：
   
      - 增减源后同步更新上方[节目源](#-节目源)表格。
