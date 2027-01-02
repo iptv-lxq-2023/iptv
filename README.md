@@ -82,7 +82,7 @@ https://ghproxy.net/https://raw.githubusercontent.com/iptv-lxq-2023/iptv/main/IP
 
   前缀须以 `/` 结尾；某代理失效时直接替换该行即可，无需改 Python 代码。
 
-  **修改 / 增减节目源**（改 `sources` 数组；通常每源只保留一条官方 raw 地址，镜像由代码按照前述 mirror_prefixes 自动补齐，同时增加 jsDelivr 备用地址）：
+  **修改 / 增减节目源**（改 `sources` 数组；通常每源只保留一条官方 raw 地址，镜像由代码按照前述 mirror_prefixes 自动补齐，同时增加 jsDelivr 备用地址）： 
 
   ```json
   "sources": [
@@ -98,9 +98,26 @@ https://ghproxy.net/https://raw.githubusercontent.com/iptv-lxq-2023/iptv/main/IP
   ]
   ```
 
-  - `type` 取 `txt` / `m3u` / `aptv`（`aptv` 需额外加 `"expand": true`）。
-  - `priority` 数字越小越靠前：`kakaxi-1` 为 `0`，其余三源为 `1`。
-  - 增减源后同步更新上方[节目源](#-节目源)表格。
+  | 字段 | 必填 | 说明 |
+  |---|---|---|
+  | `name` | 是 | 仅用于日志和 `x-source` 标注，任意取名 |
+  | `type` | 是 | `txt` 或 `m3u` 或 `aptv` （txt地址格式为`频道名,URL`; m3u格式为`#EXTINF` ; `aptv` 需额外加 `"expand": true`**填错会被内容校验拒绝**（"not m3u" / "not csv"） |
+  | `urls` | 是 | 至少一个；GitHub raw 地址会自动按 `mirror_prefixes` 补齐镜像 + jsDelivr |
+  | `priority` | 否 | 默认 `1`。 数字越小越靠前：`kakaxi-1` 为 `0`，其余三源为 `1` |
+  | `expand` | 否 | 仅 APTV 中转链需要（`"expand": true`），普通直链不要加 |
+
+  **增删**：直接增删掉对应 `{...}` 对象即可，注意 JSON 数组最后一个对象后不能留逗号，且不要删到空数组。
+            每个源是一个完整 JSON 对象，放在 `"sources": [ ... ]` 内：
+  
+     - 增减源后同步更新上方[节目源](#-节目源)表格。
+
+## 四个必须知道的边界
+
+**1、任一源全部镜像拉取失败 → 整轮中止**。sources.py:73 的 fetch_fastest() 全部失败会抛 RuntimeError，不会跳过该源。新增源务必写对地址、配足镜像；不确定可用性时先本地验证。
+**2、非 GitHub raw 地址不自动补镜像**。`sources.py`的 auto_mirrors() 函数只匹配含 githubusercontent.com 的 URL；其他地址原样使用，需自己填可直连的地址。
+**3、只有一处静态文字不同步**：main.py:44 写出的 M3U 头注释 # Source-Priority: kakaxi-1 > (Supprise, Kimentanm, shocklele); speed desc within group 是固定字符串，增删源后这行文字仍显示旧源名。纯注释，不影响排序和输出，按「零改动」原则未动。
+
+最终同频道的各个节目源地址，优先级与排序逻辑不变：先 priority 升序（kakaxi-1 等 priority=0 置顶），同组内按 -speed_mbps → elapsed 排，最后按 final_url 去重、剔标清、5s / 0.5Mbps 门限全部照旧
 
 - **调整更新时间间隔**：编辑 `.github/workflows/update.yml` 的 `schedule`：
 
