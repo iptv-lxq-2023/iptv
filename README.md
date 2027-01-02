@@ -66,7 +66,7 @@ https://ghproxy.net/https://raw.githubusercontent.com/iptv-lxq-2023/iptv/main/IP
 ## 🛠️ 维护说明
 
 - **手动更新**：仓库 **Actions → Auto Update IPTV_LXQ → Run workflow**。约 3–8 分钟后应看到 `IPTV_LXQ.m3u` 与 `IPTV_lxq.txt` 被 `github-actions[bot]` 提交更新。
-- **写权限**：如自动提交报 403，到 **Settings → Actions → General → Workflow permissions** 选择 **Read and write permissions** 并保存。```[设置一次即可，之后可跳过]```
+- **写权限**：如自动提交报 403，到 **Settings → Actions → General → Workflow permissions** 选择 **Read and write permissions** 并保存。`[设置一次即可，之后可跳过]`
 
 - **修改 / 增减节目源和镜像代理地址**：编辑根目录 `config.json`。
 
