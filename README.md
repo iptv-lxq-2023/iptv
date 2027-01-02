@@ -36,7 +36,8 @@ https://cdn.jsdelivr.net/gh/iptv-lxq-2023/iptv@main/IPTV_LXQ.m3u
 https://cdn.jsdelivr.net/gh/iptv-lxq-2023/iptv@main/IPTV_lxq.txt
 ```
 
-**国内代理加速**：可将 `https://gh-proxy.org/`、`https://gh-proxy.com/`、`https://ghproxy.net/` 拼在官方 raw 地址前，例如：
+**国内代理加速**：
+可将 `https://gh-proxy.org/`、`https://gh-proxy.com/`、`https://ghproxy.net/` 拼在官方 raw 地址前，例如：
 
 ```text
 https://ghproxy.net/https://raw.githubusercontent.com/iptv-lxq-2023/iptv/main/IPTV_LXQ.m3u
