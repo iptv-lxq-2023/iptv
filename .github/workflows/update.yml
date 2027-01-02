@@ -38,7 +38,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add IPTV_LXQ.m3u IPTV_lxq.txt
           if ! git diff --cached --quiet; then
-            git commit -m "Auto update IPTV_LXQ $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git commit -m "Auto update IPTV_LXQ $(date -u -d '+8 hour' '+%Y-%m-%d %H:%M:%S UTC+8')"
             git push
           else
             echo "No changes to commit"
