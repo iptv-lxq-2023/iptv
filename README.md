@@ -48,7 +48,7 @@ https://ghproxy.net/https://raw.githubusercontent.com/iptv-lxq-2023/iptv/main/IP
 
 ## 📡 节目源
 
-当前使用的四路上游节目源（定义在 `config.json` 的 `sources`，列出官方 raw 地址；实际运行时自动补齐镜像并竞速下载）：
+当前使用的上游节目源（定义在 `config.json` 的 `sources`，列出官方 raw 地址；实际运行时自动补齐镜像并竞速下载）：
 
 | 顺序 | 上游 | 官方 raw 地址 | 优先级 |
 |---|---|---|---|
@@ -66,11 +66,11 @@ https://ghproxy.net/https://raw.githubusercontent.com/iptv-lxq-2023/iptv/main/IP
 ## 🛠️ 维护说明
 
 - **手动更新**：仓库 **Actions → Auto Update IPTV_LXQ → Run workflow**。约 3–8 分钟后应看到 `IPTV_LXQ.m3u` 与 `IPTV_lxq.txt` 被 `github-actions[bot]` 提交更新。
-- **写权限**：如自动提交报 403，到 **Settings → Actions → General → Workflow permissions** 选择 **Read and write permissions** 并保存。
+- **写权限**：如自动提交报 403，到 **Settings → Actions → General → Workflow permissions** 选择 **Read and write permissions** 并保存。[设置一次即可，之后可跳过]
 
 - **修改 / 增减节目源和镜像代理地址**：编辑根目录 `config.json`。
 
-  **修改镜像代理前缀**（`mirror_prefixes` 对全部四源同时生效，代码会自动为每个官方 raw 地址补齐镜像与 jsDelivr 备选）：
+  **修改镜像代理前缀**（`mirror_prefixes` 对全部节目源同时生效，代码会自动为每个官方 raw 地址补齐镜像与 jsDelivr 备选）：
 
   ```json
   "mirror_prefixes": [
