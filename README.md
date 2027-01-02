@@ -1,6 +1,6 @@
 # 📡 IPTV_LXQ
 
-本项目自动汇总互联网公开的 IPTV 节目源，借助 GitHub Actions 逐条验活测速、剔除标清与失效链接，按频道归一并排序后生成 `IPTV_LXQ.m3u` 与 `IPTV_lxq.txt`，**每 6 小时自动更新一次**。
+本项目自动汇总互联网公开的 IPTV 节目源，借助 GitHub Actions 逐条验活测速、剔除标清与失效链接，按频道归一并排序后生成 `IPTV_LXQ.m3u` 与 `IPTV_lxq.txt`，**每 3 小时自动更新一次**。
 
 检测由 GitHub Actions 海外节点执行，测速结果不代表国内宽带实际体验。
 
