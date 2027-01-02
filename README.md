@@ -50,12 +50,12 @@ https://ghproxy.net/https://raw.githubusercontent.com/iptv-lxq-2023/iptv/main/IP
 
 当前使用的上游节目源（定义在 `config.json` 的 `sources`，列出官方 raw 地址；实际运行时自动补齐镜像并竞速下载）：
 
-| 顺序 | 上游 | 官方 raw 地址 | 优先级 |
-|---|---|---|---|
-| 1 | [Supprise0901](https://github.com/Supprise0901/TVBox_live) | `https://raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt` | 1 |
-| 2 | [Kimentanm](https://github.com/Kimentanm/aptv) | `https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u` | 1 |
-| 3 | [shocklele](https://github.com/shocklele/Collect-IPTV) | `https://raw.githubusercontent.com/shocklele/Collect-IPTV/main/best_sorted.m3u` | 1 |
-| 4 | [kakaxi-1](https://github.com/kakaxi-1/IPTV) | `https://raw.githubusercontent.com/kakaxi-1/IPTV/main/iptv.txt` | **0 最高**   |
+| 顺序 | 上游 | 官方 raw 地址 | 优先级 ||
+|---|---|---|---|-|
+| 1 | [Supprise0901](https://github.com/Supprise0901/TVBox_live) | `https://raw.githubusercontent.com/Supprise0901/TVBox_live/main/live.txt` | 1 ||
+| 2 | [Kimentanm](https://github.com/Kimentanm/aptv) | `https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u` | 1 ||
+| 3 | [shocklele](https://github.com/shocklele/Collect-IPTV) | `https://raw.githubusercontent.com/shocklele/Collect-IPTV/main/best_sorted.m3u` | 1 ||
+| 4 | [kakaxi-1](https://github.com/kakaxi-1/IPTV) | `https://raw.githubusercontent.com/kakaxi-1/IPTV/main/iptv.txt` | **0 最高**   ||
 
 - 同频道排序：`kakaxi-1` 按实测速度降序排最前；其余三源合并后按速度降序排后。
 - 频道名统一归一，全部标清剔除；单条地址超过 5 秒或吞吐低于 0.5 Mbps 一律剔除。
