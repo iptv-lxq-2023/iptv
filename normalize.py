@@ -1,13 +1,20 @@
 # -*- coding: utf-8 -*-
-"""频道名归一与标清剔除。
+"""频道名归一、凤凰频道映射与标清剔除。
 
 规则：
 - CCTV-1 / CCTV1综合 / cctv1[HD] -> CCTV1
 - CCTV-5+ / CCTV5+体育赛事 -> CCTV5+
-- CCTV16 / CCTV-16 -> CCTV16-4K
+- CCTV16 / CCTV-16 / CCTV16-4K -> CCTV16（不再使用 CCTV16-4K）
 - CCTV-1 4K / CCTV1-4K -> CCTV1-4K（独立，不与 CCTV1 合并）
-- 北京卫视4K / 北京卫视-4K超高清 -> 北京卫视-4K
+- CCTV1-8K / 北京卫视-4K 等按 -4K/-8K 独立
 - CCTV4K / CCTV8K 为独立超高清频道名，保留 CCTV4K / CCTV8K
+- 凤凰中文... / 凤凰卫视中文.. -> 凤凰卫视中文台
+- 凤凰资讯... / 凤凰...资讯   -> 凤凰卫视资讯台
+- 凤凰香港...                -> 凤凰卫视香港台
+- 香港卫视...                -> 香港卫视
+- 其他 凤凰... 保留原名，全部归入卫视频道
+- 频道序：央视频道(CCTV1-5 -> CCTV5+ -> CCTV6-17 -> CCTV4K -> CCTV8K -> 其余央视)
+  -> 卫视频道(凤凰四连块 -> 其余凤凰 -> 其他卫视) -> 其他频道
 - 所有标清（SD / 480p 及以下 / 标清字样 / URL 标清路径）剔除
 """
 import re
@@ -34,6 +41,9 @@ _HD_NOISE_RE = re.compile(
 _EMOJI_PREFIX = re.compile(r"^[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D\s|｜·•]+")
 _TAIL_NOISE = re.compile(r"[\s\-_|｜]+$")
 
+# 凤凰四连块（紧挨且在卫视频道组最前）
+PHOENIX_BLOCK = ("凤凰卫视中文台", "凤凰卫视资讯台", "凤凰卫视香港台", "香港卫视")
+
 
 def is_sd(name, url):
     if _SD_NAME_RE.search(name or ""):
@@ -50,6 +60,26 @@ def _strip_quality(s):
     return _TAIL_NOISE.sub("", s).strip()
 
 
+def is_phoenix(name):
+    """以“凤凰”开头的频道属于凤凰系（避免把“特种兵之火凤凰”等误归类）。"""
+    return (name or "").startswith("凤凰")
+
+
+def _phoenix_canon(s):
+    """凤凰与香港卫视规范名；返回 None 表示非凤凰系，由常规规则处理。"""
+    if is_phoenix(s):
+        if "资讯" in s:
+            return "凤凰卫视资讯台"
+        if "中文" in s:
+            return "凤凰卫视中文台"
+        if "香港" in s:
+            return "凤凰卫视香港台"
+        return _TAIL_NOISE.sub("", s).strip()
+    if s.startswith("香港卫视"):
+        return "香港卫视"
+    return None
+
+
 def normalize_name(raw, url=""):
     """返回规范频道名；无法识别时返回空串。"""
     s = re.sub(r"#genre#", "", raw or "", flags=re.I)
@@ -58,8 +88,9 @@ def normalize_name(raw, url=""):
         return ""
 
     # 独立 4K/8K 频道，不是 CCTV4/CCTV8 的 4K 版
-    if re.fullmatch(r"CCTV[\s\-_]*[48]\s*K", s, re.I):
-        return "CCTV4K" if "4" in s else "CCTV8K"
+    m48 = re.match(r"^CCTV[\s\-_]*([48])\s*K", s, re.I)
+    if m48:
+        return "CCTV4K" if m48.group(1) == "4" else "CCTV8K"
 
     # 先提取超高清标签
     tag = ""
@@ -82,9 +113,9 @@ def normalize_name(raw, url=""):
         core = f"CCTV{num}{plus}"
         if region:
             core += region.group(1)
-        # CCTV16 本身是 4K 超高清频道
-        if num == "16" and not plus and not region and not tag:
-            tag = "-4K"
+        # 新规则：CCTV16 统一为 CCTV16，不再使用 CCTV16-4K
+        if num == "16" and not plus and not region:
+            tag = ""
         return core + tag
 
     # 普通频道：清理后缀词，保留主体名称
@@ -92,6 +123,11 @@ def normalize_name(raw, url=""):
     base = _TAIL_NOISE.sub("", base).strip()
     if not base:
         return ""
+
+    ph = _phoenix_canon(base)
+    if ph is not None:
+        # 四连块固定命名且不带 4K/8K 后缀，保证紧挨；其他凤凰频道保留原名
+        return ph if ph in PHOENIX_BLOCK else ph + tag
     return base + tag
 
 
@@ -114,15 +150,33 @@ def normalize_entries(entries, exclude_sd=True):
 
 
 def channel_sort_key(name):
-    """CCTV 数字自然序 -> 4K/8K -> 卫视 -> 其他。"""
-    m = re.match(r"^(CCTV)(\d{1,2})(\+?)(?:-4K|-8K)?(.*)$", name)
+    """央视频道 -> 卫视频道(凤凰四连块置顶) -> 其他频道。"""
+    # 央视频道：CCTV1-5 -> CCTV5+ -> CCTV6-17 -> CCTV4K -> CCTV8K -> 其余央视衍生
+    if name in ("CCTV4K", "CCTV8K"):
+        return (0, 3 if name == "CCTV4K" else 4, 0, "", name)
+    m = re.match(r"^(CCTV)(\d{1,2})(\+?)(.*)$", name)
     if m:
         num = int(m.group(2))
-        plus = 1 if m.group(3) else 0
-        uhd = 1 if name.endswith("-4K") else (2 if name.endswith("-8K") else 0)
-        return (0, num, plus, uhd, name)
-    if name.endswith("-4K") or name.endswith("-8K"):
-        return (1, 0, 0, 0, name)
+        plus = bool(m.group(3))
+        rest = m.group(4)
+        if num <= 5 and not plus and not rest:
+            slot = 0
+        elif plus:
+            slot = 1
+        elif 6 <= num <= 17 and not plus and not rest:
+            slot = 2
+        else:
+            # CCTV1-4K / CCTV1-8K / CCTV4欧洲 等衍生频道，放在 CCTV4K/CCTV8K 之后
+            slot = 5
+        return (0, slot, num, rest, name)
+    if name.startswith("CCTV"):
+        return (0, 5, 0, "", name)
+
+    # 卫视频道：凤凰四连块紧挨置顶 -> 其余凤凰频道 -> 其他卫视
+    if name in PHOENIX_BLOCK:
+        return (1, PHOENIX_BLOCK.index(name), 0, "", name)
+    if is_phoenix(name):
+        return (1, 4, 0, "", name)
     if "卫视" in name:
-        return (2, 0, 0, 0, name)
-    return (3, 0, 0, 0, name)
+        return (1, 5, 0, "", name)
+    return (2, 0, 0, "", name)

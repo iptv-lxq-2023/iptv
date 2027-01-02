@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""多镜像竞速拉取三路上游，并按 APTV 规则展开 Kimentanm 的真实直链。"""
+"""多镜像竞速拉取四路上游，并按 APTV 规则展开 Kimentanm 的真实直链。"""
 import concurrent.futures
 import re
 import time
@@ -124,8 +124,10 @@ def parse_txt(text, source):
         if "," not in line:
             continue
         name, url = line.split(",", 1)
-        url = url.strip()
+        url = url.split("$", 1)[0].strip()  # 去掉 kakaxi-1 等源的 $线路备注 后缀
         if not url.startswith(("http://", "https://")):
+            continue
+        if "Disclaimer.mp4" in url:
             continue
         entries.append({
             "name": name.strip(),
@@ -223,10 +225,12 @@ def expand_aptv(entries, timeout=10, max_workers=24):
 
 
 def collect(cfg):
-    """拉取三路并合并候选池（URL 去重，优先保留带 UA/Referer 的版本）。"""
+    """拉取四路并按优先级合并候选池（kakaxi-1 优先，同优先级保留带 UA 的版本）。"""
     mirrors = cfg.get("mirror_prefixes", [])
-    pools = {}
-    for src in cfg["sources"]:
+    ordered = sorted(cfg["sources"], key=lambda s: int(s.get("priority", 1)))
+    merged = {}
+    for src in ordered:
+        priority = int(src.get("priority", 1))
         urls = auto_mirrors(src["urls"], mirrors)
         expect = "m3u" if src["type"] in ("m3u", "aptv") else "txt"
         print(f"拉取上游 [{src['name']}] 共 {len(urls)} 个镜像...", flush=True)
@@ -235,14 +239,12 @@ def collect(cfg):
         print(f"  -> 解析 {len(entries)} 条", flush=True)
         if src.get("expand"):
             entries = expand_aptv(entries, timeout=10)
-        pools[src["name"]] = entries
-
-    merged = {}
-    for name, entries in pools.items():
         for e in entries:
+            e["priority"] = priority
             key = e["url"]
             prev = merged.get(key)
-            if prev is None or (not prev["ua"] and e["ua"]):
+            # 低优先级（数字大）不得覆盖高优先级（数字小）；同优先级内优先保留带 UA 的版本
+            if prev is None or (prev["priority"] == priority and not prev["ua"] and e["ua"]):
                 merged[key] = e
     all_entries = list(merged.values())
     print(f"合并去重后候选池: {len(all_entries)} 条", flush=True)

@@ -6,7 +6,7 @@ import os
 import re
 from collections import defaultdict
 
-from normalize import channel_sort_key, normalize_entries
+from normalize import channel_sort_key, is_phoenix, is_sd, normalize_entries
 from sources import collect
 from speedtest import probe_all
 
@@ -14,11 +14,17 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 
 
 def group_title(channel):
-    if re.match(r"^CCTV\d", channel):
+    if channel.startswith("CCTV"):
         return "央视频道"
-    if "卫视" in channel:
+    # 所有“凤凰...”频道及香港卫视均归入卫视频道
+    if is_phoenix(channel) or "卫视" in channel:
         return "卫视频道"
     return "其他频道"
+
+
+def entry_sort_key(e):
+    """直播源四(kakaxi-1, priority=0)全在前，其余三源合并在后；组内按速度降序。"""
+    return (int(e.get("priority", 1)), -e["speed_mbps"], e["elapsed"], e.get("source", ""))
 
 
 def write_outputs(groups, cfg, stats):
@@ -35,9 +41,10 @@ def write_outputs(groups, cfg, stats):
         fm.write(f"# Channel-Count: {len(channels)}\n")
         fm.write(f"# Stream-Count: {total}\n")
         fm.write(f"# Filter: timeout>{cfg['speedtest']['timeout_sec']}s, min<{cfg['speedtest']['min_speed_mbps']}Mbps, SD excluded\n")
+        fm.write("# Source-Priority: kakaxi-1 > (Supprise, Kimentanm, shocklele); speed desc within group\n")
         for ch in channels:
-            # 输出前再次强制按速度降序（吞吐高在前，同吞吐延迟低在前）
-            for e in sorted(groups[ch], key=lambda x: (-x["speed_mbps"], x["elapsed"])):
+            # 输出前再次强制：kakaxi-1 在前，其余三源在后；组内按速度降序
+            for e in sorted(groups[ch], key=entry_sort_key):
                 url = e["final_url"]
                 spd = f"{e['speed_mbps']:.3f}Mbps"
                 lat = f"{e['elapsed']:.3f}s"
@@ -59,7 +66,7 @@ def main():
         cfg = json.load(f)
     stats = {"generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat()}
 
-    # 1. 三上游多镜像拉取 + Kimentanm 展开
+    # 1. 四上游多镜像拉取 + Kimentanm 展开
     candidates = collect(cfg)
     stats["candidates"] = len(candidates)
 
@@ -71,9 +78,13 @@ def main():
 
     # 3. 逐条并发测速、验活，剔除超时/失效/低速
     good = probe_all([e for _, e in norm], cfg["speedtest"])
+    # 二次防标清：跳转后的最终地址若落到 /sd/ 等标清路径，同样剔除
+    if cfg["speedtest"].get("exclude_sd", True):
+        good = [e for e in good if not is_sd("", e["final_url"])]
     stats["after_speedtest"] = len(good)
 
-    # 4. 按最终播放地址去重（保留最快），按频道分组；probe_all 已保证速度降序
+    # 4. 按最终播放地址去重（优先 kakaxi-1，再按速度降序），按频道分组
+    good.sort(key=entry_sort_key)
     seen = set()
     groups = defaultdict(list)
     for e in good:
